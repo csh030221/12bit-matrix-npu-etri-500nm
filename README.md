@@ -1,16 +1,16 @@
-# 12-bit Matrix CPU with a Custom Baugh–Wooley Multiplier
+# 12-bit Matrix NPU in ETRI 500 nm CMOS
 
 **My contribution — signed multiplier design.** I designed the [6 × 6-bit multiplier](rtl/MUL.sv) that produces a 12-bit signed product. I used Baugh–Wooley partial products and a Dadda tree to reduce the columns to two rows before the final addition. The [unit testbench](tb/tb_units.sv) checks all **4,096 input pairs** against signed multiplication.
 
-**How the CPU uses it.** The processor reuses one multiplier and a 12-bit accumulator for all eight scalar products in a 2 × 2 matrix multiplication. Each output takes two multiply-accumulate phases and one store. This trades parallel throughput for a single multiplier datapath. The [4 × 4](software/programs/program_fc4x4_loop.s) and [8 × 8](software/programs/fc8x8.s) examples use the same hardware by iterating over tiles.
+**Matrix datapath.** The NPU reuses one multiplier and a 12-bit accumulator for all eight scalar products in a 2 × 2 matrix multiplication. Each output takes two multiply-accumulate phases and one store. This trades parallel throughput for a single multiplier datapath. The [4 × 4](software/programs/program_fc4x4_loop.s) and [8 × 8](software/programs/fc8x8.s) examples use the same hardware by iterating over tiles.
 
-Our team took the **12-bit SystemVerilog processor** from RTL through synthesis, place and route, GDSII verification and parasitic extraction in a 0.5 µm CMOS process. It supports 16 instructions, including seven matrix instructions, and shares one SRAM interface for instructions and data.
+Our team designed this programmable **12-bit matrix neural processing unit (NPU)** for the **ETRI 500 nm (0.5 µm) CMOS process**. Seven of its 16 instructions operate on matrices. The scalar instructions handle looping, addressing and data movement for workloads such as quantized fully connected layers. Instructions and data share one SRAM interface.
 
 **Original ASIC results** · 65 ns implementation target · Positive reported setup and hold slack · 0 DRC violations · LVS correct
 
 ## ASIC implementation
 
-The figures below summarize the original team project. The public RTL preserves the arithmetic structure with generic operators and a portable bus wrapper. The [local regression](#run-the-regression) reproduces functional tests. Reproducing the physical results requires the original technology libraries, constraints and layout database, which are omitted along with proprietary rule decks, netlists and reports.
+The figures below summarize synthesis, place and route, physical verification and parasitic extraction for the original ETRI 500 nm CMOS implementation. The public RTL preserves the arithmetic structure with generic operators and a portable bus wrapper. The [local regression](#run-the-regression) reproduces functional tests. Reproducing the physical results requires the original technology libraries, constraints and layout database, which are omitted along with proprietary rule decks, netlists and reports.
 
 | Stage | Engineering work | Recorded result |
 | --- | --- | --- |
@@ -72,9 +72,9 @@ flowchart LR
 
 ## Verification
 
-All eight portable CPU tests use a **65 ns clock** with a **32.5 ns half-period**. The combinational unit tests use the same 65 ns interval between stimuli. Both benches share [one timing definition](tb/timing.svh).
+All eight portable NPU tests use a **65 ns clock** with a **32.5 ns half-period**. The combinational unit tests use the same 65 ns interval between stimuli. Both benches share [one timing definition](tb/timing.svh).
 
-The [CPU testbench](tb/tb_cpu.sv) checks the address and value of every write, all 1,024 final SRAM words, initialized registers and the stable HALT state. The Python reference is also checked against fixed results or direct matrix equations. The 4×4 classifier chooses a label in software from the score matrix computed by the CPU.
+The [NPU testbench](tb/tb_cpu.sv) checks the address and value of every write, all 1,024 final SRAM words, initialized registers and the stable HALT state. The Python reference is also checked against fixed results or direct matrix equations. The 4×4 classifier chooses a label in software from the score matrix computed by the NPU.
 
 | Program | Workload | Expected SRAM writes per run |
 | --- | --- | ---: |

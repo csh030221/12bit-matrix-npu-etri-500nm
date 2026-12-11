@@ -32,7 +32,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", nargs="?", default="all", choices=("all", "units", *CASES))
     parser.add_argument("--iss-only", action="store_true", help="Generate firmware and run Python checks only")
-    parser.add_argument("--waves", action="store_true", help="Save CPU waveforms in build/<case>/wave.vcd")
+    parser.add_argument("--waves", action="store_true", help="Save NPU waveforms in build/<case>/wave.vcd")
     args = parser.parse_args()
     if args.iss_only and (args.case == "units" or args.waves):
         parser.error("--iss-only is incompatible with units or --waves")

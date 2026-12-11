@@ -1,4 +1,4 @@
-// Shared instruction/data SRAM interface. The CPU owns the bus when inout_sw is high.
+// Shared instruction/data SRAM interface. The NPU owns the bus when inout_sw is high.
 module top_cpu (
     input  wire clk, rst_n,
     inout  wire [11:0] data_bus,

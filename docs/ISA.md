@@ -1,4 +1,4 @@
-# Instruction set
+# 12-bit Matrix NPU instruction set
 
 All instructions occupy one 12-bit word. The opcode is in bits 11–8. For most scalar instructions bits 7–4 select Rd and bits 3–0 select Rs. Registers x1–x10 hold 12-bit words and must be initialized before use. x0 always reads as zero. x11–x15 are reserved. Arithmetic wraps modulo 4096.
 
