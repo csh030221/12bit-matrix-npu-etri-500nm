@@ -1,0 +1,10 @@
+rtl/top_pkg.sv
+rtl/CPU_CONTROL.sv
+rtl/CORE.sv
+rtl/REGFILE_banked.sv
+rtl/ADDER.sv
+rtl/MUL.sv
+rtl/ALU_CORE.sv
+rtl/Buffer_InOut.sv
+rtl/top_cpu_synth.sv
+rtl/top_cpu.sv
