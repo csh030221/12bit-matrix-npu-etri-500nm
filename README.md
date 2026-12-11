@@ -6,7 +6,7 @@
 
 Our team designed this programmable **12-bit matrix neural processing unit (NPU)** for the **ETRI 500 nm (0.5 µm) CMOS process**. Seven of its 16 instructions operate on matrices. The scalar instructions handle looping, addressing and data movement for workloads such as quantized fully connected layers. Instructions and data share one SRAM interface.
 
-**Original ASIC results** · 65 ns implementation target · Positive reported setup and hold slack · 0 DRC violations · LVS correct
+The routed NPU met setup and hold timing at a **65 ns** clock period in Nitro-SoC. The layout passed DRC and LVS. The [timing results](#timing-results) identify the limiting paths and give the separate 50 ns core synthesis result.
 
 ## ASIC implementation
 
@@ -14,19 +14,26 @@ The figures below summarize synthesis, place and route, physical verification an
 
 | Stage | Engineering work | Recorded result |
 | --- | --- | --- |
-| Logic synthesis · Oasys-RTL | Mapped the processor core with separate data input and output ports. Reviewed area by hierarchy and traced the register writeback path. | **1,052 cells**, including **158 flip-flops**. Mapped cell area was **0.633 mm²** excluding pads. The reported path had **+3.901 ns** slack at a **50 ns** core constraint. |
+| Core synthesis · Oasys-RTL | Mapped the processor core with separate data input and output ports under a **50 ns** clock constraint. | **1,052 cells**, including **158 flip-flops**. Mapped cell area was **0.633 mm²** excluding pads. The register file accounted for **57%** of that area. |
 | Place and route · Nitro-SoC | Planned the core and I/O ring, connected power and ground, placed cells, built the clock tree, routed signals and exported GDSII. | **158 clock sinks**. The placement check found **0 illegal placements**. Cell power and ground connectivity checks passed. |
-| Static timing analysis · Nitro-SoC | Checked the routed design with I/O timing constraints at **65 ns** (about **15.38 MHz**). | Minimum slack among the five reported paths per check was **+1.303 ns setup** at the slow corner and **+1.174 ns hold** at the fast corner. The negative-slack reports listed no paths. |
+| Post-route STA · Nitro-SoC | Checked the full chip at **65 ns** (about **15.38 MHz**) with the routed clock tree and I/O timing constraints. | The setup and hold violation reports listed no paths. |
 | Gate-level simulation · Questa | Back-annotated routed delays from SDF and ran the ISA program against an external SRAM model. | All **16 instructions** passed with **17 memory writes** at **65 ns**. The run logged warnings, including clock-port connections. |
 | Design rule checking · Calibre DRC | Reworked routing after short and spacing issues, then checked the exported GDSII. | The subsequent layout report recorded **209 checks and 0 violations**. |
 | Layout versus schematic · Calibre LVS | Compared connectivity extracted from the layout against the source circuit. | **CORRECT**. All **28 ports** matched, with **0 unmatched nets**. The report noted a MOS device-reduction warning. |
 | Parasitic extraction · Calibre xRC and Eldo | Extracted resistance and capacitance, then ran a transistor-level transient simulation with a **65 ns** clock. | Eldo completed **390 ns** of simulation with warnings. The fixture exercised reset and clocking with a constant zero input word. Full instruction testing used the SDF simulation above. |
 
-### What changed after layout
+### Timing results
 
-The register file accounted for **57% of mapped cell area**. The synthesis timing report traced a path through the multiplier reduction tree, the adder carry chain and register writeback. After routing, the smallest reported setup margin was on the path from the instruction register to the **SRAM address output**. This made external memory timing a key part of the physical design review.
+**50 ns core synthesis · Oasys-RTL.** The reported setup path started at instruction register bit 11, passed through the multiplier reduction tree and adder carry chain, and ended at bit 11 of register 1 on writeback. Data arrived at 45.2523 ns against a 49.1531 ns requirement, leaving **+3.901 ns** of setup slack (rounded).
 
-The **50 ns** core and **65 ns** pad-level constraints describe different design stages. The numbers are tool-reported design results. Silicon frequency and production sign-off were outside the verification scope.
+**65 ns post-route STA · Nitro-SoC.** After clock-tree synthesis and routing, the team checked the full chip with I/O delays. Each row gives the smallest slack among the five paths reported for that check.
+
+| Check | Path | Slack |
+| --- | --- | ---: |
+| Setup, slow corner | Instruction register bit 11 to SRAM address output bit 9. The address arrived at 55.697 ns against a 57.000 ns output requirement. | **+1.303 ns** |
+| Hold, fast corner | Two register-file feedback paths tied. In register 7 and register 4, bit 4 propagated from Q through the feedback multiplexers back to D of the same flip-flop. | **+1.174 ns** |
+
+For the register 7 hold path, Nitro-SoC reported 6.326 ns arrival, 5.274 ns required and a +0.122 ns clock pessimism adjustment (6.326 − 5.274 + 0.122 = 1.174 ns).
 
 ## Run the regression
 
