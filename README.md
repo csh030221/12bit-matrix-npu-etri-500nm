@@ -1,5 +1,7 @@
 # 12-bit Matrix NPU in ETRI 500 nm CMOS
 
+**Tapeout approved in December 2026.** Our team’s NPU was selected for multi-project wafer (MPW) fabrication through MOAFAB’s My Chip program (2026, Round 4).
+
 **My contribution — signed multiplier design.** I designed the [6 × 6-bit multiplier](rtl/MUL.sv) that produces a 12-bit signed product. I used Baugh–Wooley partial products and a Dadda tree to reduce the columns to two rows before the final addition. The [unit testbench](tb/tb_units.sv) checks all **4,096 input pairs** against signed multiplication.
 
 **Matrix datapath.** The NPU reuses one multiplier and a 12-bit accumulator for all eight scalar products in a 2 × 2 matrix multiplication. Each output takes two multiply-accumulate phases and one store. This trades parallel throughput for a single multiplier datapath. The [4 × 4](software/programs/program_fc4x4_loop.s) and [8 × 8](software/programs/fc8x8.s) examples use the same hardware by iterating over tiles.
